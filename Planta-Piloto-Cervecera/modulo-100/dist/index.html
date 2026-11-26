@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Módulo 100 | Simulador cervecero</title>
+  <meta name="description" content="Simulación por lote de acondicionamiento de agua y molienda de malta en la planta piloto cervecera.">
+  <link rel="stylesheet" href="estilos.css">
+  <script src="modelo.js" defer></script>
+  <script src="interfaz.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap masthead-content">
+      <div>
+        <p class="plant">Planta Piloto Educacional de Cerveza · UNAM</p>
+        <h1>Módulo 100</h1>
+        <p class="subtitle">Acondicionamiento de agua y molienda de malta</p>
+        <p><a class="planta-link" href="../../simulador-cervecero/index.html">Abrir simulador de planta completa</a></p>
+      </div>
+      <div class="batch">
+        <span>Lote de referencia</span>
+        <strong>PILOTO-2024</strong>
+        <span>29,780 L de cerveza envasada</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <noscript><p class="notice">Activa JavaScript en el navegador para calcular los balances.</p></noscript>
+    <div class="layout">
+      <form id="entradas" class="panel inputs" novalidate>
+        <div class="panel-title"><h2>Entradas del lote</h2><button type="reset">Restaurar lote</button></div>
+        <p class="hint">Usa coma o punto decimal, sin separador de miles.</p>
+        <fieldset>
+          <legend>Agua · SO1</legend>
+          <label for="cantidadAgua">Carga de agua</label>
+          <div class="quantity">
+            <input id="cantidadAgua" name="cantidadAgua" inputmode="decimal" aria-describedby="agua-ayuda" required>
+            <select id="unidadAgua" name="unidadAgua" aria-label="Unidad de la carga de agua">
+              <option value="kg">kg por lote</option>
+              <option value="L">L por lote</option>
+            </select>
+          </div>
+          <small class="hint" id="agua-ayuda">Si eliges litros, la masa depende de la densidad de entrada.</small>
+          <div class="fields" id="campos-agua"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Malta · TA264D</legend>
+          <div class="fields" id="campos-malta"></div>
+        </fieldset>
+        <details>
+          <summary>Propiedades y parámetros de equipo</summary>
+          <div class="fields" id="campos-equipo"></div>
+        </details>
+        <details>
+          <summary>pH y mediciones de energía</summary>
+          <p class="hint">Deja en blanco las mediciones que aún no tengas. Registra ambas magnitudes por equipo para evaluar su cierre físico.</p>
+          <div class="fields" id="campos-medidos"></div>
+        </details>
+        <details>
+          <summary>Tolerancias</summary>
+          <p class="hint">Valores iniciales propuestos. Se aplican al residual y a la desviación frente a la referencia.</p>
+          <div class="fields" id="campos-tolerancias"></div>
+        </details>
+        <div id="errores" class="notice error" role="alert" hidden></div>
+      </form>
+
+      <div class="results" id="resultados">
+        <section class="panel" aria-labelledby="flujo-titulo">
+          <h2 id="flujo-titulo">Diagrama de corrientes</h2>
+          <div class="flow-grid">
+            <div class="stream"><span>W-101 · Agua potable</span><strong id="flujo-agua-in"></strong></div>
+            <div class="equipment"><span>SO1</span><strong>Precalentamiento</strong></div>
+            <div class="stream product"><span>W-102 · Agua acondicionada</span><strong id="flujo-agua-out"></strong><small id="flujo-agua-merma"></small></div>
+            <div class="stream"><span>M-101 · Malta entera</span><strong id="flujo-malta-in"></strong></div>
+            <div class="equipment"><span>TA264D</span><strong>Molienda</strong></div>
+            <div class="stream product"><span>M-102 · Malta molida</span><strong id="flujo-malta-out"></strong><small id="flujo-malta-merma"></small></div>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="salidas-titulo">
+          <h2 id="salidas-titulo">Propiedades de salida</h2>
+          <div class="metrics">
+            <div><span>Volumen de agua W-102</span><strong id="volumen-w102"></strong><small id="ph-w102"></small></div>
+            <div><span>Composición de malta M-102</span><strong id="secos-m102"></strong><small id="agua-m102"></small></div>
+            <div><span>Calor sensible de SO1</span><strong id="energia-so1"></strong><small id="equiv-so1"></small></div>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="referencia-titulo">
+          <h2 id="referencia-titulo">Comparación con el lote piloto</h2>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Tabla de comparación con el lote piloto">
+            <table>
+              <thead><tr><th scope="col">Magnitud</th><th scope="col">Referencia</th><th scope="col">Calculado</th><th scope="col">Desviación</th><th scope="col">Evaluación</th></tr></thead>
+              <tbody id="comparaciones"></tbody>
+            </table>
+          </div>
+          <p class="hint compact">La tesis muestra 0,17 h y 0,164 kW para molienda, junto a 0,0273 kWh calculados. Usar los valores impresos de potencia y tiempo da 0,02788 kWh.</p>
+        </section>
+
+        <section class="panel" aria-labelledby="cierres-titulo">
+          <h2 id="cierres-titulo">Cierres del balance</h2>
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Tabla de cierres por equipo y por lote">
+            <table>
+              <thead><tr><th scope="col">Balance</th><th scope="col">Residual</th><th scope="col">Tolerancia</th><th scope="col">Evaluación</th></tr></thead>
+              <tbody id="cierres"></tbody>
+            </table>
+          </div>
+          <p class="hint compact" id="masa-total"></p>
+          <p class="hint compact">El cierre sensible de SO1 reparte el calor calculado entre W-102 y la merma. La verificación física usa las magnitudes independientes ingresadas en el formulario.</p>
+        </section>
+      </div>
+    </div>
+
+    <section class="panel notes" aria-labelledby="pendientes-titulo">
+      <h2 id="pendientes-titulo">Datos pendientes de planta</h2>
+      <dl>
+        <dt>SO1 y merma</dt><dd>El consumo eléctrico por lote, la fase de la merma y el calor perdido o acumulado determinan el cierre físico. Si hay evaporación, el calor latente forma parte de los términos adicionales.</dd>
+        <dt>Molino TA264D</dt><dd>El tiempo con precisión original y la potencia medida determinan cuánto se aproxima la estimación al valor tabulado. El cierre físico requiere energía eléctrica medida y energía contabilizada en producto, equipo y ambiente.</dd>
+        <dt>Ajuste de pH</dt><dd>La alcalinidad, la concentración y dosis de ácido, el punto de adición y el pH medido determinan la corrección y su aporte de masa. El pH objetivo se registra como consigna. El balance actual abarca agua y malta.</dd>
+        <dt>Densidades y capacidad útil</dt><dd>Las densidades inicial y final determinan los volúmenes. La capacidad útil de SO1 y el caudal del molino son necesarios para evaluar cargas máximas y tiempos al variar el lote.</dd>
+      </dl>
+    </section>
+
+    <details class="panel notes">
+      <summary>Ecuaciones, unidades y fuentes</summary>
+      <ul class="technical">
+        <li><strong>Corrientes de agua.</strong> Masa [kg] = volumen [L] × densidad [kg/L]. W-102 = W-101 menos merma. El volumen de cada corriente usa su propia densidad.</li>
+        <li><strong>Molienda.</strong> Malta molida = carga × rendimiento/100. Humedad [kg] = masa × humedad porcentual/100. La materia seca es la diferencia. Se supone composición uniforme en producto y merma, sin cambio de temperatura.</li>
+        <li><strong>Calor sensible.</strong> Q [MJ] = m de W-101 × Cp × (T final − T inicial) / 1.000. Una diferencia de 1 °C equivale a 1 K. Se supone que toda la carga se calienta antes de retirar la merma.</li>
+        <li><strong>Electricidad.</strong> E [kWh] = potencia [kW] × tiempo [h]. 1 kWh = 3,6 MJ. El equivalente en kWh del calor sensible es una conversión de unidades.</li>
+        <li><strong>Procedencia.</strong> Memoria Completa, pp. 1 y 3, §§2 y 7. López Villegas (2024), pp. 40–41, 46 y 48, ecs. 5–7 y tablas 1 y 6. Matriz CSV, filas 4–9. Especificación técnica, pp. 6–7.</li>
+      </ul>
+    </details>
+  </main>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Planta piloto cervecera | Simulador por lote</title>
+  <meta name="description" content="Balances por lote de la Planta Piloto Educacional de Cerveza, desde agua y malta hasta cerveza envasada.">
+  <link rel="stylesheet" href="../modulo-100/dist/estilos.css">
+  <link rel="stylesheet" href="planta.css">
+  <script src="../modulo-100/dist/modelo.js" defer></script>
+  <script src="datos.js" defer></script>
+  <script src="modelo-planta.js" defer></script>
+  <script src="pfd.js" defer></script>
+  <script src="planificacion.js" defer></script>
+  <script src="vista-plan.js" defer></script>
+  <script src="interfaz.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap masthead-content">
+      <div>
+        <p class="plant">Planta Piloto Educacional de Cerveza · UNAM</p>
+        <h1>Simulador de la planta piloto</h1>
+        <p class="subtitle" id="modo-descripcion">De agua y malta a cerveza envasada · módulos 100 a 500</p>
+      </div>
+      <div class="batch">
+        <span>Lote de referencia</span>
+        <strong>PILOTO-2024</strong>
+        <span>29,780 L envasados</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <noscript><p class="notice">Activa JavaScript para calcular y explorar la planta.</p></noscript>
+    <section class="panel" aria-labelledby="diagrama-titulo">
+      <div class="panel-title planta-titulo">
+        <h2 id="diagrama-titulo">Flujo de proceso</h2>
+        <div class="acciones-proceso">
+          <button type="button" id="recalcular" class="accion-principal">Recalcular</button>
+          <button type="button" id="restaurar">Restaurar lote de referencia</button>
+        </div>
+      </div>
+      <div id="pfd-visual">
+        <div id="pfd-canvas" class="pfd-scroll" tabindex="0" role="region" aria-label="Diagrama 2D desplazable"></div>
+        <div class="pfd-legend">
+          <span>Corriente principal</span><span>Lateral o servicio</span>
+          <p class="hint">Selecciona un equipo o una flecha. El selector incluye las corrientes laterales e internas.<span class="pfd-mobile"> Desliza el plano para ver el resto de la planta.</span></p>
+        </div>
+        <div class="inspector-corriente">
+          <div><label for="corriente-select">Inspeccionar corriente</label><select id="corriente-select"></select></div>
+          <div id="corriente-detalle" class="corriente-detalle" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="module-toolbar"><nav id="diagrama" class="modulos-tabs" aria-label="Seleccionar un módulo"></nav><a id="modo-enlace" href="?modulo=M100">Ejecutar módulo por separado</a></div>
+      <p id="estado-corrida" class="hint" role="status"></p>
+      <div id="error-proceso" class="notice error" role="alert" hidden></div>
+    </section>
+
+    <section class="summary-grid" id="resumen-planta" aria-label="Resultados del lote">
+      <div class="panel metric"><span>Cerveza envasada</span><strong id="lote-volumen">—</strong><small id="lote-masa"></small></div>
+      <div class="panel metric"><span>Cierre de masa de la planta</span><strong id="lote-cierre">—</strong><small id="lote-cierre-detalle"></small></div>
+      <div class="panel metric"><span>Cargas térmicas del modelo</span><strong id="lote-calor">—</strong><small id="lote-frio"></small></div>
+      <div class="panel metric"><span>Balance físico de energía</span><strong id="lote-energia">—</strong><small id="lote-energia-detalle"></small></div>
+    </section>
+
+    <section class="workspace" aria-labelledby="modulo-titulo">
+      <aside class="panel controls">
+        <h2 id="control-titulo">Parámetros del módulo</h2>
+        <p class="hint">Las entradas por lote se recalculan al editarlas. Usa coma o punto decimal.</p>
+        <form id="parametros" novalidate></form>
+      </aside>
+      <div class="panel module-panel">
+        <div class="module-heading">
+          <div>
+            <p id="modulo-equipo" class="module-equipment"></p>
+            <h2 id="modulo-titulo"></h2>
+          </div>
+          <span id="modulo-estado" class="status pending"></span>
+        </div>
+        <p id="modulo-resumen" class="hint"></p>
+        <div id="equipo-detalle"></div>
+        <div id="modulo-resultados"></div>
+      </div>
+    </section>
+
+    <section class="panel consolidated" id="consolidado" aria-labelledby="consolidado-titulo">
+      <h2 id="consolidado-titulo">Balances por módulo y tramo acumulado</h2>
+      <div id="balances"></div>
+      <p class="hint compact">Tolerancias editables en M100. El residual de masa se calcula con entradas externas, productos y mermas del tramo. El cierre energético físico requiere magnitudes independientes con frontera y referencia térmica comunes.</p>
+      <details id="contraste-global">
+        <summary>Comparación global con el lote piloto</summary>
+        <div id="global-referencias" class="detail-content"></div>
+      </details>
+      <details>
+        <summary>Prueba de propagación con 1 kg adicional de agua</summary>
+        <div id="prueba-propagacion" class="detail-content"></div>
+        <p class="hint compact">La prueba usa dos corridas partiendo de PILOTO-2024 y conserva los parámetros del caso de referencia.</p>
+      </details>
+    </section>
+
+    <section class="panel consolidated" id="plan-panel" aria-labelledby="plan-titulo">
+      <div class="panel-title planta-titulo">
+        <h2 id="plan-titulo">Línea de tiempo</h2>
+        <button type="button" id="plan-demo">Cargar ejemplo ilustrativo</button>
+      </div>
+      <p class="hint">Los cupos representan operaciones atendidas simultáneamente. Introduce las duraciones y los límites de tu planta para calcular las esperas.</p>
+      <form id="plan-form" novalidate>
+        <div id="plan-recursos" class="fields plan-recursos"></div>
+        <details><summary>Editar duraciones de las fases</summary><div id="plan-duraciones" class="plan-duraciones"></div></details>
+      </form>
+      <div id="plan-resultados" aria-live="polite"></div>
+    </section>
+
+    <section class="panel consolidated" id="cip-panel" aria-labelledby="cip-titulo">
+      <h2 id="cip-titulo">Limpieza CIP por ciclo</h2>
+      <p class="hint">Registra la masa de solución fresca, el enjuague, la descarga y la acumulación. El balance de CIP tiene su propia frontera.</p>
+      <form id="cip-formulario" class="fields cip-fields" novalidate></form>
+      <p id="cip-balance" class="compact" aria-live="polite"></p>
+      <p class="hint compact">La memoria reporta concentraciones nominales de 2 % p/v de alcalino, 1 % v/v de ácido y 200 ppm de yodo activo. Las cargas de concentrado y los volúmenes de recirculación requieren confirmación antes de estimar el consumo de solución.</p>
+    </section>
+
+    <details class="panel notes">
+      <summary>Alcance de la verificación y datos pendientes</summary>
+      <ul class="technical">
+        <li><strong>Frontera piloto.</strong> La masa total usa las tablas 1–5 de López Villegas (2024), incluidas el agua del inóculo y la carga de CO₂. Las mermas frías y el trub se reportaron agrupados. Su distribución entre etapas se ajustó al total piloto.</li>
+        <li><strong>Composición.</strong> El rendimiento de extracto, la recuperación del filtro y la conversión fermentativa usan coeficientes editables. Faltan medidas de extracto por etapa, perfil de temperaturas, rendimiento de fermentación y densidad relativa media de hervor para estimar amargor.</li>
+        <li><strong>Energía.</strong> Las cargas térmicas son parciales. Faltan potencias y entalpías medidas, transferencia al ambiente, calor de fermentación, tiempos efectivos y consumos de CIP. La electricidad histórica se estima con potencia y tiempo publicados.</li>
+        <li><strong>Gasificación.</strong> El límite de Henry se activa al proporcionar el coeficiente a la temperatura del lote y la presión parcial absoluta de CO₂. Mientras tanto se usa la fracción de retención configurada. El ajuste de pH en M100 sigue sujeto a la alcalinidad, la dosis y la medición.</li>
+      </ul>
+    </details>
+  </main>
+</body>
+</html>

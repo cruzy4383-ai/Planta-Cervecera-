@@ -1,0 +1,121 @@
+.planta-titulo { margin-bottom: .9rem; }
+
+.summary-grid { margin-block: 1rem; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.metric { display: grid; align-content: start; gap: .22rem; }
+.metric span { font-weight: 630; font-size: .88rem; color: var(--muted); }
+.metric strong { line-height: 1.25; font-size: clamp(1.02rem, 2vw, 1.45rem); font-variant-numeric: tabular-nums; }
+.metric small { font-size: .84rem; color: var(--muted); }
+
+.workspace { display: grid; grid-template-columns: minmax(18rem, .35fr) minmax(0, .95fr); gap: 1rem; align-items: start; }
+#parametros { margin-top: .8rem; }
+.controls fieldset { margin: 0 0 .7rem; }
+.controls details { margin-top: .55rem; }
+.module-heading { display: flex; align-items: start; justify-content: space-between; gap: .4rem 1rem; }
+.module-heading h2 { font-size: 1.4rem; margin-bottom: .3rem; }
+.module-equipment { color: var(--teal); font-weight: 650; font-size: .82rem; }
+.module-panel h3, .consolidated h3 { margin-block: 1.1rem .5rem; font-size: 1rem; }
+.process-readings { display: flex; flex-wrap: wrap; gap: .35rem 1rem; margin-block: .75rem .25rem; padding: .55rem .7rem; background: var(--surface); border-radius: .4rem; }
+.process-readings > div { min-width: 9rem; }
+.process-readings dt { color: var(--muted); font-size: .84rem; }
+.process-readings dd { color: var(--ink); font-weight: 650; }
+.composition { min-width: 11rem; }
+td.composition { white-space: normal; }
+.composition small { color: var(--muted); }
+.flow-label { display: block; font-size: .77rem; font-weight: 400; color: var(--muted); }
+.consolidated { margin-top: 1rem; }
+.consolidated details { margin-top: .7rem; }
+.detail-content { margin-top: .6rem; }
+.cip-fields { margin-top: .75rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+@media (max-width: 64rem) {
+  .workspace { grid-template-columns: minmax(0, 1fr); }
+  .summary-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 43rem) {
+  .metric { padding: .65rem; }
+  .summary-grid { gap: .55rem; }
+  .planta-titulo { align-items: start; flex-direction: column; }
+  .cip-fields { grid-template-columns: 1fr 1fr; }
+  .module-heading .status { max-width: 7.5rem; }
+}
+
+.acciones-proceso { display: flex; flex-wrap: wrap; gap: .55rem; }
+.accion-principal { background: var(--teal); color: white; border-color: var(--teal); }
+.accion-principal:hover { background: #0c4f43; }
+.pfd-scroll { overflow: auto; background: #f5f8f8; border: 1px solid var(--line); border-radius: .55rem; }
+.pfd-svg { display: block; width: 100%; min-width: 57rem; height: auto; font-family: inherit; }
+.pfd-equipo, .pfd-wire { cursor: pointer; outline: none; }
+.pfd-equipo rect { fill: #e9f3f1; stroke: #96b8b1; stroke-width: 1.5; }
+.pfd-equipo text { fill: var(--ink); font-size: 13px; pointer-events: none; }
+.pfd-equipo .pfd-linea0 { fill: var(--teal); font-weight: 750; font-size: 14px; }
+.pfd-equipo .pfd-linea2, .pfd-equipo .pfd-equipo-dato { fill: var(--muted); }
+.pfd-equipo .pfd-equipo-dato { font-size: 11px; font-weight: 650; }
+.pfd-equipo:hover rect, .pfd-equipo:focus-visible rect { stroke: var(--teal); stroke-width: 3; }
+.pfd-equipo[aria-pressed="true"] rect { fill: var(--deep); stroke: var(--teal); stroke-width: 2.5; }
+.pfd-equipo[aria-pressed="true"] text { fill: white; }
+.pfd-equipo[aria-pressed="true"] .pfd-linea0 { fill: #bce2d7; }
+.pfd-trazo { fill: none; stroke: #496e76; stroke-width: 2; marker-end: url(#pfd-out); pointer-events: none; }
+.pfd-hit { fill: none; stroke: transparent; stroke-width: 15; pointer-events: stroke; }
+.pfd-wire text { fill: var(--deep); font-size: 12px; font-weight: 700; paint-order: stroke; stroke: #f5f8f8; stroke-width: 4; stroke-linejoin: round; }
+.pfd-wire.lateral .pfd-trazo, .pfd-wire.servicio .pfd-trazo { stroke-dasharray: 6 4; }
+.pfd-wire:hover .pfd-trazo, .pfd-wire:focus-visible .pfd-trazo, .pfd-wire[aria-pressed="true"] .pfd-trazo { stroke: #9c4715; stroke-width: 3.5; marker-end: url(#pfd-active); }
+.pfd-wire[aria-pressed="true"] text { fill: #8a3912; }
+.flecha { fill: #496e76; }
+.flecha-activa { fill: #9c4715; }
+.pfd-legend { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem 1rem; margin-block: .55rem .75rem; font-size: .82rem; color: var(--muted); }
+.pfd-legend span::before { content: ""; display: inline-block; width: 1.25rem; margin-right: .35rem; vertical-align: middle; border-top: 2px solid #496e76; }
+.pfd-legend span:nth-child(2)::before { border-top-style: dashed; }
+.pfd-legend .pfd-mobile { display: none; }
+.pfd-legend .pfd-mobile::before { display: none; }
+.inspector-corriente { display: grid; grid-template-columns: minmax(13rem, .3fr) minmax(0, 1fr); gap: .75rem; background: #edf5f3; padding: .8rem; border-radius: .55rem; }
+.corriente-detalle p { margin-block: .2rem; }
+.corriente-detalle strong, .equipo-lector strong { color: var(--teal); }
+.module-toolbar { display: flex; gap: .7rem 1rem; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: .9rem; }
+.modulos-tabs { display: flex; flex-wrap: wrap; gap: .35rem; }
+.modulos-tabs button[aria-pressed="true"] { background: var(--deep); border-color: var(--deep); color: white; }
+.module-toolbar a, .equipo-lector a { color: var(--teal); font-size: .875rem; font-weight: 650; text-underline-offset: .15em; }
+#estado-corrida:empty { display: none; }
+#estado-corrida { margin-top: .55rem; }
+.equipo-lector { padding: .65rem .75rem; background: #edf5f3; border-radius: .4rem; margin-top: .7rem; }
+.equipo-lector p { margin-bottom: .25rem; }
+.equipo-lector .equipo-opciones { display: flex; gap: .4rem; flex-wrap: wrap; margin-block: .4rem; }
+.equipo-corrientes { display: flex; flex-wrap: wrap; gap: .35rem; }
+.equipo-corrientes button { font-size: .8rem; }
+.grafica-corrientes { display: grid; gap: .36rem; padding: 0; list-style: none; }
+.grafica-corrientes li { display: grid; grid-template-columns: minmax(5rem, .23fr) 1fr 6.4rem; gap: .4rem; align-items: center; font-size: .86rem; }
+.grafica-corrientes .pista { height: .65rem; border-radius: .2rem; background: var(--surface); overflow: hidden; }
+.grafica-corrientes .barra { display: block; height: 100%; background: #227664; }
+.grafica-corrientes .lateral { background: #bb7548; }
+.grafica-corrientes .valor { text-align: right; font-variant-numeric: tabular-nums; }
+.plan-recursos { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-block: .65rem; }
+.plan-duraciones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem .8rem; }
+.plan-duraciones fieldset { padding: .5rem; background: var(--surface); border-radius: .4rem; margin: 0; }
+.plan-duraciones legend { width: auto; padding-inline: .15rem; }
+.plan-duraciones .hint { margin: .15rem 0 .5rem; font-size: .8rem; }
+.gantt-grid { display: grid; gap: .33rem; margin-block: .6rem; }
+.gantt-row { display: grid; grid-template-columns: minmax(9rem, .27fr) 1fr; gap: .6rem; align-items: center; font-size: .8rem; }
+.gantt-pista { height: 1rem; position: relative; background: var(--surface); border-radius: .2rem; }
+.gantt-pista span { position: absolute; height: 100%; }
+.gantt-horas { display: flex; justify-content: space-between; color: var(--muted); }
+.fase-llenado { --fase: #6398ad; }
+.fase-proceso { --fase: #227664; }
+.fase-vaciado { --fase: #7f72a3; }
+.fase-limpieza { --fase: #b6633f; }
+.fase-espera { --fase: #eabf4d; }
+.gantt-pista .fase { background: var(--fase); }
+.gantt-leyenda { display: flex; flex-wrap: wrap; gap: .35rem .8rem; color: var(--muted); font-size: .82rem; }
+.gantt-leyenda span::before { content: ""; display: inline-block; background: var(--fase); width: .65rem; height: .65rem; margin-right: .3rem; border-radius: .15rem; }
+.espera-detalle { color: #814710; font-weight: 600; }
+
+@media (max-width: 55rem) {
+  .plan-recursos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .plan-duraciones { grid-template-columns: 1fr; }
+}
+@media (max-width: 40rem) {
+  .inspector-corriente { grid-template-columns: 1fr; }
+  .pfd-svg { min-width: 52rem; }
+  .pfd-legend .pfd-mobile { display: inline; }
+  .gantt-row { grid-template-columns: minmax(7.3rem, .45fr) 1fr; gap: .25rem; }
+  .grafica-corrientes li { grid-template-columns: minmax(4.5rem, .3fr) 1fr 5.6rem; }
+}
